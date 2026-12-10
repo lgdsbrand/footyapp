@@ -8,7 +8,17 @@ import GoalDistributionChart from "@/components/GoalDistributionChart";
 
 export function generateStaticParams() {
   try {
-    return getSnapshot().matchups.map(m => ({ id: String(m.event_id) }));
+    const snap = getSnapshot();
+    const all = [...(snap.matchups || []), ...(snap.recent_results || [])];
+    const seen = new Set<string>();
+    return all
+      .filter(m => {
+        const k = String(m.event_id);
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .map(m => ({ id: String(m.event_id) }));
   } catch {
     return [];
   }
@@ -65,11 +75,23 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
           </div>
 
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-muted)" }}>PROJ. xG</div>
-            <div style={{ fontSize: "20px", fontWeight: 900, color: "var(--accent-gold)" }}>
-              {p.expected_home_goals} – {p.expected_away_goals}
-            </div>
-            <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>Total {p.expected_total_goals}g</div>
+            {m.completed && m.home_score !== null && m.home_score !== undefined && m.away_score !== null && m.away_score !== undefined ? (
+              <>
+                <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-green)", letterSpacing: "0.8px" }}>FINAL ({m.status || "FT"})</div>
+                <div style={{ fontSize: "28px", fontWeight: 900, color: "var(--text-primary)", lineHeight: 1.15 }}>
+                  {m.home_score} – {m.away_score}
+                </div>
+                <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>Proj. {p.expected_home_goals}–{p.expected_away_goals}</div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-muted)" }}>PROJ. xG</div>
+                <div style={{ fontSize: "20px", fontWeight: 900, color: "var(--accent-gold)" }}>
+                  {p.expected_home_goals} – {p.expected_away_goals}
+                </div>
+                <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>Total {p.expected_total_goals}g</div>
+              </>
+            )}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "12px", textAlign: "right" }}>

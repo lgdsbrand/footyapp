@@ -174,6 +174,9 @@ export interface EuroMatchup {
   league_name: string;
   kickoff: string;
   status: string;
+  completed?: boolean;
+  home_score?: number | null;
+  away_score?: number | null;
   venue: string;
   home_team: string;
   away_team: string;
@@ -307,6 +310,7 @@ export interface EuroDashboardSnapshot {
   };
   recommended_plays: EuroPlay[];
   matchups: EuroMatchup[];
+  recent_results?: EuroMatchup[];
   trend_radar: EuroTrendItem[];
   league_tables: Record<string, EuroTableRow[]>;
   backtest: EuroBacktestReport;

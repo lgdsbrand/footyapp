@@ -669,6 +669,115 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
     return enriched, team_schedule_map
 
 
+def load_recent_results(days_back: int = 4, force: bool = False) -> list[dict]:
+    """Fetch completed matches from the past `days_back` days (including today) across all 6 competitions."""
+    now = datetime.now(timezone.utc)
+    past_dates = [(now - timedelta(days=d)).strftime("%Y%m%d") for d in range(0, days_back + 1)]
+
+    raw_done: list[dict] = []
+
+    def _scan_done(args: tuple[str, str, str]) -> list[dict]:
+        lg_key, espn_code, dstr = args
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{espn_code}/scoreboard?dates={dstr}"
+        day_dt = datetime.strptime(dstr, "%Y%m%d").replace(tzinfo=timezone.utc)
+        ttl = 1800 if (now - day_dt).days <= 1 else -1
+        data = _get_json_cached(url, f"espn_sb_{lg_key}_{dstr}.json", ttl=ttl, force=force and ttl > 0)
+        if not data:
+            return []
+        found = []
+        for ev in data.get("events", []):
+            comp = (ev.get("competitions") or [{}])[0]
+            st_type = comp.get("status", {}).get("type", {})
+            if not st_type.get("completed"):
+                continue
+            competitors = comp.get("competitors", [])
+            home = next((c for c in competitors if c.get("homeAway") == "home"), None)
+            away = next((c for c in competitors if c.get("homeAway") == "away"), None)
+            if not home or not away:
+                continue
+            hs = _safe_float(home.get("score"))
+            as_ = _safe_float(away.get("score"))
+            if np.isnan(hs) or np.isnan(as_):
+                continue
+            h_team = home.get("team", {})
+            a_team = away.get("team", {})
+            found.append({
+                "event_id": str(ev.get("id")),
+                "league": lg_key,
+                "league_name": LEAGUES[lg_key]["name"],
+                "espn_code": espn_code,
+                "kickoff": ev.get("date", ""),
+                "status": st_type.get("shortDetail", "FT"),
+                "completed": True,
+                "home_score": int(hs),
+                "away_score": int(as_),
+                "venue": (comp.get("venue") or {}).get("fullName", ""),
+                "home_team": normalize_team_name(h_team.get("displayName", "")),
+                "away_team": normalize_team_name(a_team.get("displayName", "")),
+                "home_display": h_team.get("displayName", ""),
+                "away_display": a_team.get("displayName", ""),
+                "home_id": str(h_team.get("id", "")),
+                "away_id": str(a_team.get("id", "")),
+                "home_abbr": h_team.get("abbreviation", ""),
+                "away_abbr": a_team.get("abbreviation", ""),
+                "home_logo": h_team.get("logo", ""),
+                "away_logo": a_team.get("logo", ""),
+                "comp_odds": comp.get("odds") or [],
+            })
+        return found
+
+    jobs = [(lg_key, cfg["espn_code"], dstr) for lg_key, cfg in LEAGUES.items() for dstr in past_dates]
+    seen_ids: set[str] = set()
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for res in ex.map(_scan_done, jobs):
+            for fx in res:
+                if fx["event_id"] not in seen_ids:
+                    seen_ids.add(fx["event_id"])
+                    raw_done.append(fx)
+
+    def _enrich_done(fx: dict) -> dict:
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{fx['espn_code']}/summary?event={fx['event_id']}"
+        summary = _get_json_cached(url, f"espn_summary_{fx['event_id']}.json", ttl=-1, force=False) or {}
+        fx["vegas"] = _parse_espn_odds(summary.get("pickcenter") or [], fx.get("comp_odds") or [])
+
+        rosters = summary.get("rosters") or []
+        home_lineup = {"formation": None, "starters": [], "subs_count": 0, "confirmed": False, "source_label": "Final XI"}
+        away_lineup = {"formation": None, "starters": [], "subs_count": 0, "confirmed": False, "source_label": "Final XI"}
+        for r in rosters:
+            rt = r.get("team") or {}
+            tid = str(rt.get("id", ""))
+            tname = normalize_team_name(rt.get("displayName", ""))
+            parsed = _extract_roster_lineup(r)
+            if parsed["starters"]:
+                parsed["source_label"] = "Final XI"
+                if tid == fx["home_id"] or tname == fx["home_team"]:
+                    home_lineup = parsed
+                elif tid == fx["away_id"] or tname == fx["away_team"]:
+                    away_lineup = parsed
+
+        l5_raw = summary.get("lastFiveGames") or []
+        h_l5, _ = _parse_last_five(l5_raw, fx["home_id"], fx["home_team"])
+        a_l5, _ = _parse_last_five(l5_raw, fx["away_id"], fx["away_team"])
+        fx["espn_home_last5"] = h_l5
+        fx["espn_away_last5"] = a_l5
+        fx["home_lineup"] = home_lineup
+        fx["away_lineup"] = away_lineup
+        fx.pop("comp_odds", None)
+        return fx
+
+    enriched: list[dict] = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(_enrich_done, fx) for fx in raw_done]
+        for fut in as_completed(futs):
+            try:
+                enriched.append(fut.result())
+            except Exception:
+                pass
+
+    enriched.sort(key=lambda x: x["kickoff"], reverse=True)
+    return enriched
+
+
 def _merge_the_odds_api(fixtures: list[dict], api_key: str, force: bool = False) -> None:
     by_league: dict[str, list[dict]] = {}
     for fx in fixtures:

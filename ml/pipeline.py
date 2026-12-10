@@ -21,6 +21,7 @@ from .data_loader import (
     load_espn_standings,
     load_espn_ucl_completed_matches,
     load_football_data_matches,
+    load_recent_results,
     load_upcoming_fixtures,
 )
 from .features import build_feature_dataset
@@ -78,16 +79,18 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
     suite = SoccerModelSuite()
     backtest_report = suite.run_tournament_and_fit(feat_df)
 
-    print("[Euro 4/5] Fetching live standings, upcoming fixtures, formations/lineups & Vegas lines...")
+    print("[Euro 4/5] Fetching live standings, upcoming fixtures, recent results, formations/lineups & Vegas lines...")
     standings_raw = load_espn_standings(force=force_refresh)
     upcoming_raw, team_schedule_map = load_upcoming_fixtures(days_ahead=8, force=force_refresh)
+    recent_raw = load_recent_results(days_back=4, force=force_refresh)
     league_tables = _enrich_league_tables(standings_raw, tracker)
 
-    print(f"[Euro 5/5] Predicting {len(upcoming_raw)} fixtures across 6 competitions...")
+    print(f"[Euro 5/5] Predicting {len(upcoming_raw)} upcoming + {len(recent_raw)} recent completed fixtures...")
     matchups: list[dict[str, Any]] = []
+    recent_results: list[dict[str, Any]] = []
     all_plays: list[dict[str, Any]] = []
 
-    for fx in upcoming_raw:
+    def _build_entry(fx: dict, is_completed: bool) -> dict[str, Any]:
         vegas = fx.get("vegas") or {}
         try:
             ko_dt = pd.Timestamp(fx["kickoff"]).tz_localize(None)
@@ -113,15 +116,19 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
         home_stakes = analyze_stakes_and_rotation(fx["home_team"], fx["league"], fx["kickoff"], standings_raw, team_schedule_map, tracker)
         away_stakes = analyze_stakes_and_rotation(fx["away_team"], fx["league"], fx["kickoff"], standings_raw, team_schedule_map, tracker)
         brief = generate_scouting_brief(home_prof, away_prof, home_stakes, away_stakes, pred, vegas)
-        plays = evaluate_recommended_plays(fx, pred, backtest_report, home_stakes, away_stakes)
-        all_plays.extend(plays)
+        plays = [] if is_completed else evaluate_recommended_plays(fx, pred, backtest_report, home_stakes, away_stakes)
+        if not is_completed:
+            all_plays.extend(plays)
 
-        matchups.append({
+        return {
             "event_id": fx["event_id"],
             "league": fx["league"],
             "league_name": fx["league_name"],
             "kickoff": fx["kickoff"],
             "status": fx["status"],
+            "completed": is_completed,
+            "home_score": fx.get("home_score"),
+            "away_score": fx.get("away_score"),
             "venue": fx["venue"],
             "home_team": fx["home_team"],
             "away_team": fx["away_team"],
@@ -139,7 +146,12 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
             "away_lineup": fx["away_lineup"],
             "scouting_brief": brief,
             "plays": plays,
-        })
+        }
+
+    for fx in upcoming_raw:
+        matchups.append(_build_entry(fx, is_completed=False))
+    for fx in recent_raw:
+        recent_results.append(_build_entry(fx, is_completed=True))
 
     tier_order = {"A+ Strong Play": 0, "A Value Play": 1, "B Lean": 2, "Model Spotlight": 3}
     all_plays.sort(key=lambda p: (tier_order.get(p["tier"], 9), -(p.get("ev_pct") or p.get("edge_pct") or 0)))
@@ -156,6 +168,7 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
         },
         "recommended_plays": all_plays,
         "matchups": matchups,
+        "recent_results": recent_results,
         "trend_radar": build_trend_radar(standings_raw, tracker),
         "league_tables": league_tables,
         "backtest": backtest_report,
@@ -163,5 +176,5 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
 
     SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
     SNAPSHOT_PATH.write_text(json.dumps(snapshot), encoding="utf-8")
-    print(f"[Euro] Snapshot saved ({len(matchups)} matchups, {len(all_plays)} plays).")
+    print(f"[Euro] Snapshot saved ({len(matchups)} upcoming, {len(recent_results)} recent results, {len(all_plays)} plays).")
     return snapshot

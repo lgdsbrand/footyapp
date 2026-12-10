@@ -19,5 +19,9 @@ export function getSnapshot(): EuroDashboardSnapshot {
 
 export function getMatchupById(eventId: string): EuroMatchup | null {
   const snap = getSnapshot();
-  return snap.matchups.find(m => String(m.event_id) === String(eventId)) ?? null;
+  return (
+    snap.matchups.find(m => String(m.event_id) === String(eventId)) ??
+    (snap.recent_results || []).find(m => String(m.event_id) === String(eventId)) ??
+    null
+  );
 }
