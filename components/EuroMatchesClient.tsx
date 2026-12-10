@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -40,7 +40,7 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "16px" }}>
         <div>
-          <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>âš½ Upcoming Matchups &amp; Projections</h1>
+          <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>Upcoming Matchups &amp; Projections</h1>
           <p style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
             Win/Draw/Loss %, BTTS %, O/U, exact goal-count distributions, formations, stakes, rotation alerts &amp; scouting briefs. Click any match for full Starting XI pitch boards.
           </p>
@@ -100,7 +100,7 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                       {m.plays.length > 0 && (
                         <span style={{ padding: "2px 8px", borderRadius: "6px", fontSize: "10px", fontWeight: 800, backgroundColor: "rgba(124,92,252,0.22)", color: "#c4b5fd" }}>
-                          ðŸŽ¯ {m.plays[0].selection}
+                          {m.plays[0].selection}
                         </span>
                       )}
                       <RotationBadge risk={worstRot} />
@@ -118,7 +118,7 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
                             {m.home_team}
                           </div>
                           <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
-                            {hp.overall.record} ({hp.overall.pts} pts) {m.home_lineup.formation ? `â€¢ ${m.home_lineup.formation}` : ""}
+                            {hp.overall.record} ({hp.overall.pts} pts) {m.home_lineup.formation ? `• ${m.home_lineup.formation}` : ""}
                           </div>
                         </div>
                       </div>
@@ -141,7 +141,7 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
                             {ap.rank ? <span style={{ color: "#7dd3fc", marginLeft: "4px" }}>#{ap.rank}</span> : null}
                           </div>
                           <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
-                            {m.away_lineup.formation ? `${m.away_lineup.formation} â€¢ ` : ""}{ap.overall.record} ({ap.overall.pts} pts)
+                            {m.away_lineup.formation ? `${m.away_lineup.formation} • ` : ""}{ap.overall.record} ({ap.overall.pts} pts)
                           </div>
                         </div>
                         <TeamLogo logo={m.away_logo} abbr={m.away_abbr} size={28} />
@@ -179,8 +179,8 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
                         <strong style={{ color: p.over_25_prob >= 0.55 ? "var(--accent-gold)" : "var(--text-primary)" }}>{(p.over_25_prob * 100).toFixed(1)}%</strong>
                       </div>
                       <div style={{ fontSize: "10px", color: "var(--text-secondary)" }}>
-                        O1.5: {(p.over_15_prob * 100).toFixed(0)}% â€¢ O3.5: {(p.over_35_prob * 100).toFixed(0)}%
-                        {v.ou_line ? ` â€¢ Line ${v.ou_line}` : ""}
+                        O1.5: {(p.over_15_prob * 100).toFixed(0)}% • O3.5: {(p.over_35_prob * 100).toFixed(0)}%
+                        {v.ou_line ? ` • Line ${v.ou_line}` : ""}
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "flex-end", gap: "4px", borderLeft: "1px solid var(--border)", paddingLeft: "10px" }}>
@@ -201,14 +201,14 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
 
                   {/* Scouting Brief */}
                   <div style={{ padding: "8px 10px", borderRadius: "8px", backgroundColor: "rgba(124, 92, 252, 0.07)", border: "1px solid rgba(124, 92, 252, 0.18)" }}>
-                    <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-green)", marginBottom: "2px" }}>ðŸ“‹ {m.scouting_brief.headline}</div>
+                    <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-green)", marginBottom: "2px" }}>📋 {m.scouting_brief.headline}</div>
                     <div style={{ fontSize: "11px", color: "var(--text-secondary)", lineHeight: 1.4 }}>{m.scouting_brief.bullets[0]}</div>
                   </div>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "8px", borderTop: "1px solid var(--border)", fontSize: "11px" }}>
                   <span style={{ color: "var(--text-muted)" }}>XI: <strong style={{ color: "var(--text-secondary)" }}>{m.home_lineup.source_label}</strong></span>
-                  <span style={{ color: "var(--accent-purple)", fontWeight: 700 }}>Lineups, Pitch &amp; Trends â†’</span>
+                  <span style={{ color: "var(--accent-purple)", fontWeight: 700 }}>Lineups, Pitch &amp; Trends →</span>
                 </div>
               </Link>
             );
@@ -218,4 +218,3 @@ export default function EuroMatchesClient({ matchups }: { matchups: EuroMatchup[
     </div>
   );
 }
-

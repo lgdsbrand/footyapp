@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { EuroGoalBucket } from "@/lib/types";
 
@@ -25,4 +25,3 @@ export default function GoalDistributionChart({ data }: { data: EuroGoalBucket[]
     </div>
   );
 }
-

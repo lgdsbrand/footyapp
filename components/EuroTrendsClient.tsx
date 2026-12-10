@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useMemo } from "react";
 import type { EuroTrendItem } from "@/lib/types";
 import { FormPills, LeagueFilterBar, TeamLogo } from "./EuroBadges";
@@ -26,7 +26,7 @@ export default function EuroTrendsClient({ trends }: { trends: EuroTrendItem[] }
   return (
     <div>
       <div style={{ marginBottom: "16px" }}>
-        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>ðŸ”¥ Cross-League Trend Radar</h1>
+        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>🔥 Cross-League Trend Radar</h1>
         <p style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
           Hottest rolling 10-game Over/Under goals, BTTS, and win/unbeaten streaks across the Top 5 European Leagues &amp; Champions League.
         </p>
@@ -94,4 +94,3 @@ export default function EuroTrendsClient({ trends }: { trends: EuroTrendItem[] }
     </div>
   );
 }
-

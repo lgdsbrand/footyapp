@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -55,11 +55,11 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
               Europe Top 5 <span style={{ color: "var(--accent-gold)" }}>&amp; UCL</span>
             </div>
             <div style={{ fontSize: "12px", fontWeight: 600, letterSpacing: "1px", color: "var(--text-secondary)" }}>
-              Champions League â€¢ Premier League â€¢ La Liga â€¢ Serie A â€¢ Bundesliga â€¢ Ligue 1
+              Champions League • Premier League • La Liga • Serie A • Bundesliga • Ligue 1
             </div>
           </div>
           <div className="hero-trophy-wrap">
-            <div className="hero-trophy">ðŸŒ</div>
+            <div className="hero-trophy">🌍</div>
           </div>
         </div>
       </div>
@@ -71,7 +71,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
           <div style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)", marginTop: "4px" }}>
             {data.summary.total_historical_matches.toLocaleString()}
           </div>
-          <div style={{ fontSize: "11px", color: "var(--accent-green)" }}>2023â€“24 to 2026â€“27</div>
+          <div style={{ fontSize: "11px", color: "var(--accent-green)" }}>2023–24 to 2026–27</div>
         </div>
         <div className="card" style={{ padding: "14px 16px" }}>
           <div style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>Upcoming Slate</div>
@@ -91,7 +91,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
           <div style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>Best 1X2 Model</div>
           <div style={{ fontSize: "15px", fontWeight: 800, color: "#7dd3fc", marginTop: "8px" }}>{bm?.winner?.model_name || "Blended"}</div>
           <div style={{ fontSize: "11px", color: "var(--text-secondary)", marginTop: "2px" }}>
-            Acc {bm?.winner?.accuracy_pct}% â€¢ LL {bm?.winner?.log_loss}
+            Acc {bm?.winner?.accuracy_pct}% • LL {bm?.winner?.log_loss}
           </div>
         </div>
         <div className="card col-span-2 lg:col-span-1" style={{ padding: "14px 16px" }}>
@@ -113,7 +113,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
       {/* Recommended Plays Section */}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "14px" }}>
         <div>
-          <h2 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text-primary)" }}>ðŸŽ¯ Backtest-Backed Recommended Plays</h2>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text-primary)" }}>🎯 Backtest-Backed Recommended Plays</h2>
           <p style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
             Model fair probabilities vs live Vegas lines (DraftKings) with Quarter-Kelly unit sizing.
           </p>
@@ -166,7 +166,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
                     <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--text-secondary)" }}>in {p.matchup}</span>
                   </div>
                   <p style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "4px" }}>{p.rationale}</p>
-                  {p.caution && <div style={{ fontSize: "11px", color: "#ff8592", fontWeight: 700, marginTop: "4px" }}>âš ï¸ {p.caution}</div>}
+                  {p.caution && <div style={{ fontSize: "11px", color: "#ff8592", fontWeight: 700, marginTop: "4px" }}>⚠️ {p.caution}</div>}
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
@@ -182,11 +182,11 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
                     <div style={{ fontSize: "16px", fontWeight: 900, color: "var(--accent-green)" }}>
                       {p.model_prob}%{" "}
                       <span style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 500 }}>
-                        vs {p.implied_prob !== null ? `${p.implied_prob}%` : "â€”"}
+                        vs {p.implied_prob !== null ? `${p.implied_prob}%` : "—"}
                       </span>
                     </div>
                     <div style={{ fontSize: "11px", fontWeight: 700, color: "#00d084" }}>
-                      Edge +{p.edge_pct}% {p.ev_pct !== null ? `â€¢ EV +${p.ev_pct}%` : ""}
+                      Edge +{p.edge_pct}% {p.ev_pct !== null ? `• EV +${p.ev_pct}%` : ""}
                     </div>
                   </div>
                   <div style={{
@@ -205,9 +205,9 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
 
       {/* Upcoming Slate Preview */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-        <h2 style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-primary)" }}>âš½ Featured Upcoming Matchups</h2>
+        <h2 style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-primary)" }}>Featured Upcoming Matchups</h2>
         <Link href="/matches" style={{ fontSize: "12px", color: "var(--accent-green)", textDecoration: "none", fontWeight: 700 }}>
-          View All {data.matchups.length} Matchups â†’
+          View All {data.matchups.length} Matchups →
         </Link>
       </div>
 
@@ -220,7 +220,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
           return (
             <Link key={m.event_id} href={`/matches/${m.event_id}`} className="card fixture-row" style={{ padding: "16px", textDecoration: "none", display: "block" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--accent-green)" }}>{m.league_name} â€¢ {fmtKickoff(m.kickoff)}</span>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--accent-green)" }}>{m.league_name} • {fmtKickoff(m.kickoff)}</span>
                 <RotationBadge risk={m.home_stakes.rotation_risk === "High" || m.away_stakes.rotation_risk === "High" ? "High" : "Low"} />
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px" }}>
@@ -260,7 +260,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", fontSize: "11px", color: "var(--text-secondary)" }}>
-                <span>ðŸ“‹ {m.scouting_brief.headline}</span>
+                <span>📋 {m.scouting_brief.headline}</span>
                 <div style={{ display: "flex", gap: "4px" }}>
                   <StakesBadge stakes={m.home_stakes} />
                 </div>
@@ -272,4 +272,3 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
     </div>
   );
 }
-

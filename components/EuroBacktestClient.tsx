@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { EURO_LEAGUE_LABELS, type EuroBacktestReport } from "@/lib/types";
@@ -13,27 +13,27 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
   const rules = backtest.decision_tree_rules[market] || [];
 
   const tabs: { id: MarketKey; label: string }[] = [
-    { id: "winner", label: "ðŸ† Overall Winner (1X2)" },
-    { id: "totals", label: "âš½ Total Goals (O/U 2.5)" },
-    { id: "btts", label: "ðŸŽ¯ Both Teams To Score (BTTS)" },
+    { id: "winner", label: "🏆 Overall Winner (1X2)" },
+    { id: "totals", label: "⚽ Total Goals (O/U 2.5)" },
+    { id: "btts", label: "🎯 Both Teams To Score (BTTS)" },
   ];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       <div>
-        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>ðŸŒ³ Model Tournament &amp; Walk-Forward Backtest Lab</h1>
+        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>🌳 Model Tournament &amp; Walk-Forward Backtest Lab</h1>
         <p style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
-          Chronological out-of-sample backtest: trained on <strong>{backtest.train_seasons.join(", ")}</strong> ({backtest.train_matches.toLocaleString()} matches) â†’ tested on <strong>{backtest.test_seasons.join(", ")}</strong> ({backtest.test_matches.toLocaleString()} matches) across Decision Tree, Random Forest, Gradient Boosting, Logistic Regression, Dixon-Coles &amp; Ensembles.
+          Chronological out-of-sample backtest: trained on <strong>{backtest.train_seasons.join(", ")}</strong> ({backtest.train_matches.toLocaleString()} matches) → tested on <strong>{backtest.test_seasons.join(", ")}</strong> ({backtest.test_matches.toLocaleString()} matches) across Decision Tree, Random Forest, Gradient Boosting, Logistic Regression, Dixon-Coles &amp; Ensembles.
         </p>
       </div>
 
       {/* Best Model Crowns */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card" style={{ padding: "16px", borderColor: "rgba(0,208,132,0.4)" }}>
-          <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-green)", textTransform: "uppercase" }}>ðŸ† Best Overall Winner (1X2)</div>
+          <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-green)", textTransform: "uppercase" }}>🏆 Best Overall Winner (1X2)</div>
           <div style={{ fontSize: "20px", fontWeight: 900, color: "var(--text-primary)", marginTop: "4px" }}>{bm.winner.model_name}</div>
           <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "4px" }}>
-            Log-Loss <strong>{bm.winner.log_loss}</strong> â€¢ Accuracy <strong>{bm.winner.accuracy_pct}%</strong>
+            Log-Loss <strong>{bm.winner.log_loss}</strong> • Accuracy <strong>{bm.winner.accuracy_pct}%</strong>
           </div>
           <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
             Best Pure-Stats: <strong style={{ color: "var(--text-secondary)" }}>{bm.winner_pure_stats.model_name}</strong> ({bm.winner_pure_stats.accuracy_pct}%)
@@ -41,10 +41,10 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
         </div>
 
         <div className="card" style={{ padding: "16px", borderColor: "rgba(245,166,35,0.4)" }}>
-          <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-gold)", textTransform: "uppercase" }}>âš½ Best Total Goals (O/U 2.5)</div>
+          <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-gold)", textTransform: "uppercase" }}>⚽ Best Total Goals (O/U 2.5)</div>
           <div style={{ fontSize: "20px", fontWeight: 900, color: "var(--text-primary)", marginTop: "4px" }}>{bm.totals.model_name}</div>
           <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "4px" }}>
-            Log-Loss <strong>{bm.totals.log_loss}</strong> â€¢ Accuracy <strong>{bm.totals.accuracy_pct}%</strong>
+            Log-Loss <strong>{bm.totals.log_loss}</strong> • Accuracy <strong>{bm.totals.accuracy_pct}%</strong>
           </div>
           <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
             Best Pure-Stats: <strong style={{ color: "var(--text-secondary)" }}>{bm.totals_pure_stats.model_name}</strong> ({bm.totals_pure_stats.accuracy_pct}%)
@@ -52,10 +52,10 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
         </div>
 
         <div className="card" style={{ padding: "16px", borderColor: "rgba(124,92,252,0.45)" }}>
-          <div style={{ fontSize: "11px", fontWeight: 800, color: "#c4b5fd", textTransform: "uppercase" }}>ðŸŽ¯ Best BTTS Model</div>
+          <div style={{ fontSize: "11px", fontWeight: 800, color: "#c4b5fd", textTransform: "uppercase" }}>🎯 Best BTTS Model</div>
           <div style={{ fontSize: "20px", fontWeight: 900, color: "var(--text-primary)", marginTop: "4px" }}>{bm.btts.model_name}</div>
           <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "4px" }}>
-            Log-Loss <strong>{bm.btts.log_loss}</strong> â€¢ Accuracy <strong>{bm.btts.accuracy_pct}%</strong>
+            Log-Loss <strong>{bm.btts.log_loss}</strong> • Accuracy <strong>{bm.btts.accuracy_pct}%</strong>
           </div>
           <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
             Sim ROI: <strong style={{ color: "var(--accent-green)" }}>+{bm.btts.roi_edge5_pct}%</strong> ({bm.btts.win_rate}% win rate)
@@ -85,7 +85,7 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
       <div className="card" style={{ overflow: "hidden" }}>
         <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px" }}>
           <span style={{ fontWeight: 800, fontSize: "14px" }}>Model Leaderboard (Sorted by Lowest Out-of-Sample Log-Loss)</span>
-          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Sim ROI = flat 1u bets on â‰¥5% edge vs closing odds</span>
+          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Sim ROI = flat 1u bets on ≥5% edge vs closing odds</span>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "680px" }}>
@@ -93,9 +93,9 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
               <tr style={{ borderBottom: "1px solid var(--border)", fontSize: "11px", color: "var(--text-muted)", textTransform: "uppercase" }}>
                 <th style={{ padding: "10px 14px", textAlign: "left" }}>Model</th>
                 <th style={{ padding: "10px 8px", textAlign: "center" }}>Inputs</th>
-                <th style={{ padding: "10px 8px", textAlign: "center" }}>Log-Loss â†“</th>
-                <th style={{ padding: "10px 8px", textAlign: "center" }}>Brier â†“</th>
-                <th style={{ padding: "10px 8px", textAlign: "center" }}>Accuracy â†‘</th>
+                <th style={{ padding: "10px 8px", textAlign: "center" }}>Log-Loss ↓</th>
+                <th style={{ padding: "10px 8px", textAlign: "center" }}>Brier ↓</th>
+                <th style={{ padding: "10px 8px", textAlign: "center" }}>Accuracy ↑</th>
                 <th style={{ padding: "10px 8px", textAlign: "center" }}>Edge Bets (Win%)</th>
                 <th style={{ padding: "10px 14px", textAlign: "right" }}>Sim ROI (Units)</th>
               </tr>
@@ -145,7 +145,7 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="card" style={{ padding: "16px" }}>
           <h3 style={{ fontSize: "14px", fontWeight: 800, color: "var(--text-primary)", marginBottom: "4px" }}>
-            ðŸ“Š What Stats Matter Most? (Pure-Stats Importance)
+            📊 What Stats Matter Most? (Pure-Stats Importance)
           </h3>
           <p style={{ fontSize: "11px", color: "var(--text-muted)", marginBottom: "12px" }}>
             Weighted importance across Random Forest, Gradient Boosting &amp; Decision Tree using strictly on-field metrics (zero odds leakage).
@@ -168,7 +168,7 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
 
         <div className="card" style={{ padding: "16px" }}>
           <h3 style={{ fontSize: "14px", fontWeight: 800, color: "var(--text-primary)", marginBottom: "4px" }}>
-            ðŸŒ³ Learned Decision Tree Splits
+            🌳 Learned Decision Tree Splits
           </h3>
           <p style={{ fontSize: "11px", color: "var(--text-muted)", marginBottom: "12px" }}>
             Interpretable IF/THEN decision tree rules extracted directly from the backtested model.
@@ -187,7 +187,7 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
       {/* Per-League Breakdown */}
       <div className="card" style={{ overflow: "hidden" }}>
         <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", fontWeight: 800, fontSize: "14px" }}>
-          ðŸŒ Out-of-Sample Accuracy &amp; Scoring Environment by League
+          🌍 Out-of-Sample Accuracy &amp; Scoring Environment by League
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "600px" }}>
@@ -223,4 +223,3 @@ export default function EuroBacktestClient({ backtest }: { backtest: EuroBacktes
     </div>
   );
 }
-

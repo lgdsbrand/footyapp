@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useMemo } from "react";
 import { EURO_LEAGUE_LABELS, type EuroTableRow } from "@/lib/types";
 import { FormPills, LeagueFilterBar, TeamLogo } from "./EuroBadges";
@@ -18,7 +18,7 @@ export default function EuroStandingsClient({ tables }: { tables: Record<string,
   return (
     <div>
       <div style={{ marginBottom: "16px" }}>
-        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>ðŸ† League Tables &amp; Qualification Zones</h1>
+        <h1 style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)" }}>🏆 League Tables &amp; Qualification Zones</h1>
         <p style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
           Live standings across all 6 competitions with Overall, Home &amp; Away W-D-L splits, Last 5 form, Club Elo, and rolling O2.5 / BTTS hit rates.
         </p>
@@ -39,7 +39,7 @@ export default function EuroStandingsClient({ tables }: { tables: Record<string,
       <div className="card" style={{ overflow: "hidden" }}>
         <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", backgroundColor: "rgba(124,92,252,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontWeight: 800, fontSize: "15px" }}>{EURO_LEAGUE_LABELS[league]} Table ({rows.length} Clubs)</span>
-          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>2026â€“27 Season</span>
+          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>2026–27 Season</span>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "780px" }}>
@@ -97,4 +97,3 @@ export default function EuroStandingsClient({ tables }: { tables: Record<string,
     </div>
   );
 }
-

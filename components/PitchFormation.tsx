@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import type { EuroLineup } from "@/lib/types";
 
 export default function PitchFormation({
@@ -70,7 +70,7 @@ export default function PitchFormation({
                         display: "flex", alignItems: "center", justifyContent: "center",
                         fontSize: "11px", fontWeight: 800, boxShadow: "0 3px 10px rgba(0,0,0,0.45)",
                       }}>
-                        {p.jersey || p.position || "â€¢"}
+                        {p.jersey || p.position || "•"}
                       </div>
                       <span style={{
                         fontSize: "10px", fontWeight: 600, color: "#f1f5f9",
@@ -102,4 +102,3 @@ export default function PitchFormation({
     </div>
   );
 }
-

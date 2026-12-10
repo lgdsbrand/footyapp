@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 import { EURO_LEAGUES, EURO_LEAGUE_LABELS, type EuroStakesInfo } from "@/lib/types";
 
 export function FormPills({ results }: { results?: string[] }) {
   if (!results || results.length === 0) {
-    return <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>â€”</span>;
+    return <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>—</span>;
   }
   return (
     <div style={{ display: "inline-flex", gap: "4px", alignItems: "center" }}>
@@ -73,7 +73,7 @@ export function RotationBadge({ risk }: { risk?: string }) {
         display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "10px", fontWeight: 800,
         backgroundColor: "rgba(255, 71, 87, 0.2)", color: "#ff8592", border: "1px solid rgba(255, 71, 87, 0.45)",
       }}>
-        âš ï¸ High Rotation Risk
+        High Rotation Risk
       </span>
     );
   }
@@ -83,7 +83,7 @@ export function RotationBadge({ risk }: { risk?: string }) {
         display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "10px", fontWeight: 700,
         backgroundColor: "rgba(245, 166, 35, 0.16)", color: "#fbbf24", border: "1px solid rgba(245, 166, 35, 0.38)",
       }}>
-        â³ Monitor Lineup
+        Monitor Lineup
       </span>
     );
   }
@@ -167,4 +167,3 @@ export function LeagueFilterBar({
     </div>
   );
 }
-
