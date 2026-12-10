@@ -38,8 +38,8 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       <div>
-        <Link href="/matches" style={{ fontSize: "13px", color: "var(--text-muted)", textDecoration: "none", fontWeight: 600 }}>
-          ← Back to All Matchups
+        <Link href="/" style={{ fontSize: "13px", color: "var(--text-muted)", textDecoration: "none", fontWeight: 600 }}>
+          ← Back to Dashboard
         </Link>
       </div>
 

@@ -4,8 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navItems = [
-  { href: "/", label: "Dashboard & Plays", icon: "🎯" },
-  { href: "/matches", label: "Matchups & Lineups", icon: "⚽" },
+  { href: "/", label: "Dashboard", icon: "⚽" },
   { href: "/trends", label: "Trend Radar", icon: "🔥" },
   { href: "/standings", label: "League Tables", icon: "🏆" },
   { href: "/backtest", label: "Backtest Lab", icon: "🌳" },
@@ -83,7 +82,10 @@ export default function Sidebar({ generatedAt }: { generatedAt?: string }) {
 
         <nav style={{ flex: 1, padding: "14px 12px", overflowY: "auto" }}>
           {navItems.map(({ href, label, icon }) => {
-            const active = href === "/" ? pathname === "/" : (pathname === href || pathname.startsWith(href + "/"));
+            const active =
+              href === "/"
+                ? pathname === "/" || pathname.startsWith("/matches")
+                : pathname === href || pathname.startsWith(href + "/");
             return (
               <Link
                 key={href}

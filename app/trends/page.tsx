@@ -3,5 +3,11 @@ import EuroTrendsClient from "@/components/EuroTrendsClient";
 
 export default function TrendsPage() {
   const data = getSnapshot();
-  return <EuroTrendsClient trends={data.trend_radar || []} />;
+  return (
+    <EuroTrendsClient
+      trends={data.trend_radar || []}
+      matchups={data.matchups || []}
+      generatedAt={data.generated_at}
+    />
+  );
 }
