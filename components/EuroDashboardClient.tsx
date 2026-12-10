@@ -47,6 +47,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
   const [selectedDay, setSelectedDay] = useState<string>(todayKey);
   const [league, setLeague] = useState<string>("ALL");
   const [market, setMarket] = useState<string>("ALL");
+  const [playsOpen, setPlaysOpen] = useState<boolean>(true);
   const [showAllPlays, setShowAllPlays] = useState<boolean>(false);
 
   const matchups = data.matchups || [];
@@ -166,6 +167,57 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
 
   return (
     <div>
+      {/* 0. Tech / AI Soccer Header Banner above the square dates */}
+      <div className="ai-soccer-banner">
+        <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", flexWrap: "wrap" }}>
+          <div style={{ maxWidth: "560px" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "7px", padding: "3px 10px", borderRadius: "9999px", backgroundColor: "rgba(0, 208, 132, 0.12)", border: "1px solid rgba(0, 208, 132, 0.35)", marginBottom: "8px" }}>
+              <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#00d084", boxShadow: "0 0 8px #00d084" }} />
+              <span style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "1.4px", color: "#00d084", textTransform: "uppercase" }}>
+                Neural Match Engine • Live Projections
+              </span>
+            </div>
+            <h1 style={{ fontSize: "clamp(22px, 3.6vw, 34px)", fontWeight: 900, letterSpacing: "-0.5px", lineHeight: 1.12, color: "#f8fafc", margin: 0 }}>
+              AI Soccer Intelligence{" "}
+              <span style={{ background: "linear-gradient(90deg, #00d084, #38bdf8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                Matchday Hub
+              </span>
+            </h1>
+            <p style={{ fontSize: "12.5px", color: "#94a3b8", marginTop: "6px", marginBottom: 0 }}>
+              Probabilistic 1X2, BTTS, O/U distributions, tactical formations &amp; live Vegas edges across 7 European competitions.
+            </p>
+          </div>
+
+          {/* Tech AI + Tactical Soccer Pitch SVG Graphic */}
+          <div className="hidden sm:block" style={{ flexShrink: 0 }}>
+            <svg width="230" height="106" viewBox="0 0 230 106" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              {/* Outer pitch frame */}
+              <rect x="4" y="6" width="222" height="94" rx="10" stroke="rgba(0,208,132,0.45)" strokeWidth="1.4" fill="rgba(6, 22, 30, 0.55)" />
+              {/* Halfway line & center circle */}
+              <line x1="115" y1="6" x2="115" y2="100" stroke="rgba(56,189,248,0.32)" strokeWidth="1.2" strokeDasharray="3 3" />
+              <circle cx="115" cy="53" r="18" stroke="rgba(0,208,132,0.4)" strokeWidth="1.2" />
+              {/* Penalty boxes */}
+              <rect x="4" y="29" width="26" height="48" stroke="rgba(56,189,248,0.28)" strokeWidth="1.1" />
+              <rect x="200" y="29" width="26" height="48" stroke="rgba(56,189,248,0.28)" strokeWidth="1.1" />
+              {/* Neural passing network lines */}
+              <path d="M36 53 L76 28 L115 53 L156 30 L192 53" stroke="#00d084" strokeWidth="1.5" strokeOpacity="0.85" />
+              <path d="M36 53 L78 78 L115 53 L156 76 L192 53" stroke="#38bdf8" strokeWidth="1.4" strokeOpacity="0.78" />
+              <path d="M76 28 L78 78 M156 30 L156 76 M76 28 L156 76 M78 78 L156 30" stroke="rgba(124,92,252,0.55)" strokeWidth="1" strokeDasharray="2 2" />
+              {/* Glowing AI player/data nodes */}
+              <circle cx="36" cy="53" r="4.5" fill="#00d084" />
+              <circle cx="76" cy="28" r="4" fill="#38bdf8" />
+              <circle cx="78" cy="78" r="4" fill="#38bdf8" />
+              <circle cx="156" cy="30" r="4" fill="#7c5cfc" />
+              <circle cx="156" cy="76" r="4" fill="#7c5cfc" />
+              <circle cx="192" cy="53" r="4.5" fill="#00d084" />
+              {/* Center glowing soccer AI core */}
+              <circle cx="115" cy="53" r="9" fill="#071824" stroke="#00d084" strokeWidth="1.8" />
+              <polygon points="115,47.5 119.5,51 117.8,56.5 112.2,56.5 110.5,51" fill="#00d084" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
       {/* 1. Square Day Selector Bar (Previous 2 days -> TODAY -> Next 3 days -> ALL) */}
       <div
         style={{
@@ -249,109 +301,173 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
         })}
       </div>
 
-      {/* 2. Top Plays Section directly below the square date boxes */}
+      {/* 2. Collapsible Top Plays Rectangle Section directly below the square date boxes */}
       {!activeTile?.isPast && (
-        <section style={{ marginBottom: "24px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "12px" }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
-              <h2 style={{ fontSize: "17px", fontWeight: 900, color: "var(--text-primary)" }}>
+        <section
+          className="card"
+          style={{
+            marginBottom: "22px",
+            overflow: "hidden",
+            borderColor: "rgba(0, 208, 132, 0.34)",
+            background: "linear-gradient(180deg, rgba(0, 208, 132, 0.06) 0%, var(--bg-card) 72px)",
+          }}
+        >
+          {/* Clickable Collapsible Header Bar */}
+          <button
+            type="button"
+            onClick={() => setPlaysOpen(v => !v)}
+            aria-expanded={playsOpen}
+            style={{
+              width: "100%",
+              padding: "14px 18px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+              background: "transparent",
+              border: "none",
+              borderBottom: playsOpen ? "1px solid var(--border)" : "none",
+              cursor: "pointer",
+              textAlign: "left",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "16px", fontWeight: 900, color: "var(--text-primary)" }}>
                 Top Plays
                 {selectedDay === todayKey ? " — Today" : selectedDay === "ALL" ? " — Full Slate" : activeTile ? ` — ${activeTile.monthLabel} ${activeTile.dayNum}` : ""}
-              </h2>
-              <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                {dayPlays.length} {dayPlays.length === 1 ? "play" : "plays"} vs Vegas lines
               </span>
+              <span style={{
+                padding: "2px 9px", borderRadius: "9999px", fontSize: "11px", fontWeight: 800,
+                backgroundColor: "rgba(0, 208, 132, 0.16)", color: "var(--accent-green)", border: "1px solid rgba(0, 208, 132, 0.35)",
+              }}>
+                {dayPlays.length} {dayPlays.length === 1 ? "play" : "plays"}
+              </span>
+              {!playsOpen && dayPlays.length > 0 && (
+                <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+                  Top edge: <strong style={{ color: "var(--text-primary)" }}>{dayPlays[0].selection}</strong> ({dayPlays[0].matchup}) • +{dayPlays[0].edge_pct}%
+                </span>
+              )}
             </div>
 
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {["ALL", "1X2", "Total Goals", "BTTS"].map(m => (
-                <button
-                  key={m}
-                  onClick={() => setMarket(m)}
-                  style={{
-                    padding: "5px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: 700, cursor: "pointer",
-                    border: market === m ? "1px solid var(--accent-purple)" : "1px solid var(--border)",
-                    backgroundColor: market === m ? "rgba(124, 92, 252, 0.2)" : "var(--bg-card)",
-                    color: market === m ? "var(--text-primary)" : "var(--text-secondary)",
-                  }}
-                >
-                  {m === "ALL" ? "All Markets" : m}
-                </button>
-              ))}
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700, color: "var(--accent-green)" }}>
+              <span>{playsOpen ? "Collapse" : "Expand"}</span>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ transform: playsOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.18s ease" }}
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </div>
-          </div>
+          </button>
 
-          {dayPlays.length === 0 ? (
-            <div className="card" style={{ padding: "18px", textAlign: "center", color: "var(--text-muted)", fontSize: "12px" }}>
-              No EV+ plays posted for this day &amp; filter yet.
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {visiblePlays.map((p, idx) => (
-                  <Link
-                    key={`${p.event_id}-${p.selection}-${idx}`}
-                    href={`/matches/${p.event_id}`}
-                    className="card fixture-row"
-                    style={{ padding: "14px", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "10px" }}
-                  >
-                    <div>
-                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
-                        <TierBadge tier={p.tier} />
-                        <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--text-muted)" }}>
-                          {p.league_name} • {p.market}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: "15px", fontWeight: 800, color: "var(--text-primary)" }}>
-                        {p.selection}
-                      </div>
-                      <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "2px" }}>
-                        {p.matchup}
-                      </div>
-                      {p.caution && (
-                        <div style={{ fontSize: "11px", color: "#ff8592", fontWeight: 700, marginTop: "4px" }}>
-                          {p.caution}
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "8px", borderTop: "1px solid var(--border)" }}>
-                      <div>
-                        <div style={{ fontSize: "10px", color: "var(--text-muted)" }}>Vegas ({p.provider})</div>
-                        <div style={{ fontSize: "14px", fontWeight: 900, color: "var(--text-primary)" }}>
-                          {fmtAmerican(p.vegas_odds_american)}
-                          <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--text-muted)", marginLeft: "5px" }}>
-                            Fair {fmtAmerican(p.fair_odds_american)}
-                          </span>
-                        </div>
-                      </div>
-                      <div style={{ textAlign: "right" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 800, color: "var(--accent-green)" }}>
-                          {p.model_prob}% (+{p.edge_pct}%)
-                        </div>
-                        <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-gold)" }}>
-                          {p.units}u
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+          {playsOpen && (
+            <div style={{ padding: "14px 18px 18px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "12px" }}>
+                <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                  Model fair probabilities vs Vegas lines (DraftKings) with Quarter-Kelly sizing
+                </span>
+                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                  {["ALL", "1X2", "Total Goals", "BTTS"].map(m => (
+                    <button
+                      key={m}
+                      onClick={() => setMarket(m)}
+                      style={{
+                        padding: "5px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: 700, cursor: "pointer",
+                        border: market === m ? "1px solid var(--accent-purple)" : "1px solid var(--border)",
+                        backgroundColor: market === m ? "rgba(124, 92, 252, 0.2)" : "var(--bg-secondary)",
+                        color: market === m ? "var(--text-primary)" : "var(--text-secondary)",
+                      }}
+                    >
+                      {m === "ALL" ? "All Markets" : m}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {dayPlays.length > 6 && (
-                <div style={{ marginTop: "10px", textAlign: "center" }}>
-                  <button
-                    onClick={() => setShowAllPlays(v => !v)}
-                    style={{
-                      padding: "6px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700, cursor: "pointer",
-                      backgroundColor: "var(--bg-card)", border: "1px solid var(--border)", color: "var(--accent-green)",
-                    }}
-                  >
-                    {showAllPlays ? "Show Fewer Plays" : `Show All ${dayPlays.length} Plays`}
-                  </button>
+              {dayPlays.length === 0 ? (
+                <div style={{ padding: "16px", textAlign: "center", color: "var(--text-muted)", fontSize: "12px", borderRadius: "10px", backgroundColor: "var(--bg-secondary)" }}>
+                  No EV+ plays posted for this day &amp; filter yet.
                 </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {visiblePlays.map((p, idx) => (
+                      <Link
+                        key={`${p.event_id}-${p.selection}-${idx}`}
+                        href={`/matches/${p.event_id}`}
+                        className="fixture-row"
+                        style={{
+                          padding: "13px 14px", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "10px",
+                          borderRadius: "10px", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border)",
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
+                            <TierBadge tier={p.tier} />
+                            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--text-muted)" }}>
+                              {p.league_name} • {p.market}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: "15px", fontWeight: 800, color: "var(--text-primary)" }}>
+                            {p.selection}
+                          </div>
+                          <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "2px" }}>
+                            {p.matchup}
+                          </div>
+                          {p.caution && (
+                            <div style={{ fontSize: "11px", color: "#ff8592", fontWeight: 700, marginTop: "4px" }}>
+                              {p.caution}
+                            </div>
+                          )}
+                        </div>
+
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "8px", borderTop: "1px solid var(--border)" }}>
+                          <div>
+                            <div style={{ fontSize: "10px", color: "var(--text-muted)" }}>Vegas ({p.provider})</div>
+                            <div style={{ fontSize: "14px", fontWeight: 900, color: "var(--text-primary)" }}>
+                              {fmtAmerican(p.vegas_odds_american)}
+                              <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--text-muted)", marginLeft: "5px" }}>
+                                Fair {fmtAmerican(p.fair_odds_american)}
+                              </span>
+                            </div>
+                          </div>
+                          <div style={{ textAlign: "right" }}>
+                            <div style={{ fontSize: "12px", fontWeight: 800, color: "var(--accent-green)" }}>
+                              {p.model_prob}% (+{p.edge_pct}%)
+                            </div>
+                            <div style={{ fontSize: "11px", fontWeight: 800, color: "var(--accent-gold)" }}>
+                              {p.units}u
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+
+                  {dayPlays.length > 6 && (
+                    <div style={{ marginTop: "12px", textAlign: "center" }}>
+                      <button
+                        onClick={() => setShowAllPlays(v => !v)}
+                        style={{
+                          padding: "6px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700, cursor: "pointer",
+                          backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border)", color: "var(--accent-green)",
+                        }}
+                      >
+                        {showAllPlays ? "Show Fewer Plays" : `Show All ${dayPlays.length} Plays`}
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
-            </>
+            </div>
           )}
         </section>
       )}

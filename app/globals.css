@@ -101,6 +101,44 @@ body {
   .hero-trophy { font-size: 58px; }
 }
 
+.ai-soccer-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    linear-gradient(125deg, #070b18 0%, #0b192c 52%, #081520 100%);
+  border: 1px solid rgba(0, 208, 132, 0.28);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  isolation: isolate;
+}
+
+.ai-soccer-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 208, 132, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.95));
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ai-soccer-banner::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 80% 45%, rgba(0, 208, 132, 0.28), transparent 34%),
+    radial-gradient(circle at 62% 20%, rgba(56, 189, 248, 0.22), transparent 34%),
+    radial-gradient(circle at 92% 80%, rgba(124, 92, 252, 0.24), transparent 32%);
+  filter: blur(20px);
+  z-index: 0;
+  pointer-events: none;
+}
+
 .euro-pitch {
   background:
     repeating-linear-gradient(
