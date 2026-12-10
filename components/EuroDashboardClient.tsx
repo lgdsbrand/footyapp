@@ -52,10 +52,10 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
               Multi-Model Prediction &amp; Trend Engine
             </div>
             <div style={{ fontSize: "clamp(28px, 5vw, 48px)", fontWeight: 900, color: "var(--text-primary)", lineHeight: 1.08, margin: "4px 0" }}>
-              Europe Top 5 <span style={{ color: "var(--accent-gold)" }}>&amp; UCL</span>
+              Europe Top 5 <span style={{ color: "var(--accent-gold)" }}>&amp; UEFA</span>
             </div>
             <div style={{ fontSize: "12px", fontWeight: 600, letterSpacing: "1px", color: "var(--text-secondary)" }}>
-              Champions League • Premier League • La Liga • Serie A • Bundesliga • Ligue 1
+              Champions League • Europa League • Premier League • La Liga • Serie A • Bundesliga • Ligue 1
             </div>
           </div>
           <div className="hero-trophy-wrap">
@@ -78,7 +78,7 @@ export default function EuroDashboardClient({ data }: { data: EuroDashboardSnaps
           <div style={{ fontSize: "24px", fontWeight: 900, color: "var(--text-primary)", marginTop: "4px" }}>
             {data.summary.upcoming_fixtures}
           </div>
-          <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>Across all 6 leagues</div>
+          <div style={{ fontSize: "11px", color: "var(--text-secondary)" }}>Across all 7 leagues</div>
         </div>
         <div className="card" style={{ padding: "14px 16px" }}>
           <div style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>EV+ Plays</div>

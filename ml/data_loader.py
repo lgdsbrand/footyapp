@@ -222,24 +222,28 @@ def load_football_data_matches(force: bool = False) -> pd.DataFrame:
 
 
 def load_espn_ucl_completed_matches(force: bool = False) -> pd.DataFrame:
-    """Pull completed current-season Champions League matches from ESPN."""
+    """Pull completed current-season Champions League & Europa League matches from ESPN."""
     now = datetime.now(timezone.utc)
     start = datetime(2026, 9, 8, tzinfo=timezone.utc)
     end = min(now, datetime(2027, 6, 5, tzinfo=timezone.utc))
-    dates_to_check: list[str] = []
+    jobs: list[tuple[str, str, str]] = []
     cur = start
     while cur <= end:
-        if cur.weekday() in (1, 2, 3):
-            dates_to_check.append(cur.strftime("%Y%m%d"))
+        dstr = cur.strftime("%Y%m%d")
+        if cur.weekday() in (1, 2):  # Tue/Wed UCL
+            jobs.append(("UCL", "uefa.champions", dstr))
+        if cur.weekday() in (2, 3):  # Wed/Thu UEL
+            jobs.append(("UEL", "uefa.europa", dstr))
         cur += timedelta(days=1)
 
     rows: list[dict] = []
 
-    def _fetch_day(dstr: str) -> list[dict]:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates={dstr}"
+    def _fetch_day(item: tuple[str, str, str]) -> list[dict]:
+        lg_key, espn_code, dstr = item
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{espn_code}/scoreboard?dates={dstr}"
         day_dt = datetime.strptime(dstr, "%Y%m%d").replace(tzinfo=timezone.utc)
         ttl = 1800 if (now - day_dt).days <= 2 else -1
-        data = _get_json_cached(url, f"espn_ucl_sb_{dstr}.json", ttl=ttl, force=force and ttl > 0)
+        data = _get_json_cached(url, f"espn_{lg_key.lower()}_sb_{dstr}.json", ttl=ttl, force=force and ttl > 0)
         if not data:
             return []
         day_rows = []
@@ -257,7 +261,7 @@ def load_espn_ucl_completed_matches(force: bool = False) -> pd.DataFrame:
             if np.isnan(hg) or np.isnan(ag):
                 continue
             day_rows.append({
-                "league": "UCL",
+                "league": lg_key,
                 "season": CURRENT_SEASON,
                 "date": pd.to_datetime(ev.get("date")).tz_localize(None),
                 "home_team": normalize_team_name(home.get("team", {}).get("displayName", "")),
@@ -288,12 +292,12 @@ def load_espn_ucl_completed_matches(force: bool = False) -> pd.DataFrame:
                 "ah_line": np.nan,
                 "odds_ah_home": np.nan,
                 "odds_ah_away": np.nan,
-                "source": "espn-ucl",
+                "source": f"espn-{lg_key.lower()}",
             })
         return day_rows
 
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for res in ex.map(_fetch_day, dates_to_check):
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for res in ex.map(_fetch_day, jobs):
             rows.extend(res)
 
     if not rows:
@@ -567,7 +571,7 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
 
     jobs = []
     for lg_key, cfg in LEAGUES.items():
-        dates = congestion_dates if lg_key == "UCL" else scan_dates
+        dates = congestion_dates if lg_key in ("UCL", "UEL") else scan_dates
         for dstr in dates:
             jobs.append((lg_key, cfg["espn_code"], dstr))
 
@@ -579,22 +583,23 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
                     seen_ids.add(fx["event_id"])
                     raw_fixtures.append(fx)
 
-    # Ensure Champions League always shows its next scheduled matchday
-    if not any(f["league"] == "UCL" for f in raw_fixtures):
-        extra_ucl = []
-        for d in range(15, 55):
-            dt = now + timedelta(days=d)
-            if dt.weekday() in (1, 2):
-                extra_ucl.append(("UCL", "uefa.champions", dt.strftime("%Y%m%d")))
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            for res in ex.map(_scan_league_date, extra_ucl):
-                for fx in res:
-                    if fx["event_id"] not in seen_ids:
-                        seen_ids.add(fx["event_id"])
-                        fx["is_primary_window"] = True
-                        raw_fixtures.append(fx)
-                if sum(1 for f in raw_fixtures if f["league"] == "UCL") >= 18:
-                    break
+    # Ensure Champions League & Europa League always show their next scheduled matchday
+    for uefa_key, uefa_slug, weekdays in [("UCL", "uefa.champions", (1, 2)), ("UEL", "uefa.europa", (2, 3))]:
+        if not any(f["league"] == uefa_key for f in raw_fixtures):
+            extra_uefa = []
+            for d in range(15, 55):
+                dt = now + timedelta(days=d)
+                if dt.weekday() in weekdays:
+                    extra_uefa.append((uefa_key, uefa_slug, dt.strftime("%Y%m%d")))
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                for res in ex.map(_scan_league_date, extra_uefa):
+                    for fx in res:
+                        if fx["event_id"] not in seen_ids:
+                            seen_ids.add(fx["event_id"])
+                            fx["is_primary_window"] = True
+                            raw_fixtures.append(fx)
+                    if sum(1 for f in raw_fixtures if f["league"] == uefa_key) >= 18:
+                        break
 
     for fx in raw_fixtures:
         for side in ("home_team", "away_team"):

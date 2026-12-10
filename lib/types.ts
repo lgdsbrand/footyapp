@@ -1,9 +1,10 @@
-export const EURO_LEAGUES = ["ALL", "UCL", "EPL", "LALIGA", "SERIEA", "BUNDESLIGA", "LIGUE1"] as const;
+export const EURO_LEAGUES = ["ALL", "UCL", "UEL", "EPL", "LALIGA", "SERIEA", "BUNDESLIGA", "LIGUE1"] as const;
 export type EuroLeagueKey = (typeof EURO_LEAGUES)[number];
 
 export const EURO_LEAGUE_LABELS: Record<string, string> = {
-  ALL: "All 6 Leagues",
+  ALL: "All 7 Leagues",
   UCL: "Champions League",
+  UEL: "Europa League",
   EPL: "Premier League",
   LALIGA: "La Liga",
   SERIEA: "Serie A",

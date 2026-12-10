@@ -175,7 +175,8 @@ def analyze_stakes_and_rotation(
         rem = max(0, cfg["total_games"] - played)
         pts_1st = table[0]["points"]
 
-        if league == "UCL":
+        if league in ("UCL", "UEL"):
+            comp_label = "UCL" if league == "UCL" else "Europa"
             pts_top8 = table[min(7, len(table) - 1)]["points"]
             pts_9th = table[min(8, len(table) - 1)]["points"]
             pts_24th = table[min(23, len(table) - 1)]["points"]
@@ -186,25 +187,25 @@ def analyze_stakes_and_rotation(
                 stakes_badge = "clinched"
                 stakes_reason = f"#{rank} ({pts} pts) — already locked into automatic Round of 16. High chance of rotating starters."
                 rotation_risk = "High"
-                rotation_reasons.append("Already clinched UCL Top 8 automatic qualification")
+                rotation_reasons.append(f"Already clinched {comp_label} Top 8 automatic qualification")
             elif max_possible < pts_24th and rem <= 2:
                 stakes_level = "Eliminated"
                 stakes_badge = "eliminated"
                 stakes_reason = f"#{rank} ({pts} pts) — mathematically out of Top 24 playoff race. Likely to rotate squad."
                 rotation_risk = "High"
-                rotation_reasons.append("Eliminated from UCL knockouts — dead rubber")
+                rotation_reasons.append(f"Eliminated from {comp_label} knockouts — dead rubber")
             elif rank <= 12 and abs(pts - pts_top8) <= 4:
-                stakes_level = "UCL Top 8 Push"
+                stakes_level = f"{comp_label} Top 8 Push"
                 stakes_badge = "high"
                 stakes_reason = f"#{rank} ({pts} pts, {rem} left) — fighting directly for Top 8 auto-R16 bye (8th has {pts_top8} pts)."
             elif 18 <= rank <= 30 and abs(pts - pts_24th) <= 4:
-                stakes_level = "UCL Survival Bubble"
+                stakes_level = f"{comp_label} Survival Bubble"
                 stakes_badge = "urgent"
                 stakes_reason = f"#{rank} ({pts} pts, {rem} left) — must-win points to finish Top 24 for knockout playoffs (24th has {pts_24th} pts)."
             else:
                 stakes_level = "Playoff Seeding"
                 stakes_badge = "medium"
-                stakes_reason = f"#{rank} ({pts} pts, {rem} left) — playing for knockout seeding in the 36-team UCL table."
+                stakes_reason = f"#{rank} ({pts} pts, {rem} left) — playing for knockout seeding in the 36-team {comp_label} table."
         else:
             pts_ucl = table[min(cfg["ucl_spots"] - 1, len(table) - 1)]["points"]
             pts_uel = table[min(cfg["uel_spots"] - 1, len(table) - 1)]["points"]
@@ -259,25 +260,28 @@ def analyze_stakes_and_rotation(
             continue
         diff_days = (o_dt - ko_dt).total_seconds() / 86400.0
         if 0.5 < diff_days <= 4.5:
-            if other["league"] == "UCL" and league != "UCL":
+            if other["league"] in ("UCL", "UEL") and league not in ("UCL", "UEL"):
+                comp_name = "Champions League" if other["league"] == "UCL" else "Europa League"
                 rotation_risk = "High"
-                rotation_reasons.append(f"Champions League clash vs {other['opponent']} in {diff_days:.0f} days — heavy rotation watch")
+                rotation_reasons.append(f"{comp_name} clash vs {other['opponent']} in {diff_days:.0f} days — heavy rotation watch")
             elif other["league"] != league:
                 if rotation_risk == "Low":
                     rotation_risk = "Medium"
                 rotation_reasons.append(f"Another fixture vs {other['opponent']} in {diff_days:.0f} days")
-        elif -4.5 <= diff_days < -0.5 and other["league"] == "UCL" and league != "UCL":
+        elif -4.5 <= diff_days < -0.5 and other["league"] in ("UCL", "UEL") and league not in ("UCL", "UEL"):
+            comp_name = "Champions League" if other["league"] == "UCL" else "Europa League"
             if rotation_risk == "Low":
                 rotation_risk = "Medium"
-            rotation_reasons.append(f"Coming off Champions League match vs {other['opponent']} ({abs(diff_days):.0f}d ago)")
+            rotation_reasons.append(f"Coming off {comp_name} match vs {other['opponent']} ({abs(diff_days):.0f}d ago)")
 
-    if league != "UCL":
-        ucl_entry = next((r for r in standings_by_league.get("UCL", []) if r["team"] == team), None)
-        if ucl_entry and rest_days is not None and rest_days <= 4.0:
-            if not any("Champions League" in r for r in rotation_reasons):
-                rotation_reasons.append(f"Active UCL club (#{ucl_entry['rank']} in UCL) on {rest_days:.0f}-day turnaround")
-                if rotation_risk == "Low":
-                    rotation_risk = "Medium"
+    if league not in ("UCL", "UEL"):
+        for u_key, u_lbl in [("UCL", "UCL"), ("UEL", "Europa League")]:
+            u_entry = next((r for r in standings_by_league.get(u_key, []) if r["team"] == team), None)
+            if u_entry and rest_days is not None and rest_days <= 4.0:
+                if not any(u_lbl in r or "Champions League" in r or "Europa League" in r for r in rotation_reasons):
+                    rotation_reasons.append(f"Active {u_lbl} club (#{u_entry['rank']}) on {rest_days:.0f}-day turnaround")
+                    if rotation_risk == "Low":
+                        rotation_risk = "Medium"
 
     return {
         "stakes_level": stakes_level,

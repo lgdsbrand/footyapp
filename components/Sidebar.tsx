@@ -75,7 +75,7 @@ export default function Sidebar({ generatedAt }: { generatedAt?: string }) {
                 FootyApp AI
               </div>
               <div style={{ fontSize: "11px", color: "var(--accent-green)", fontWeight: 600 }}>
-                UCL + Top 5 Leagues
+                UCL • Europa • Top 5
               </div>
             </div>
           </Link>
@@ -114,7 +114,7 @@ export default function Sidebar({ generatedAt }: { generatedAt?: string }) {
         <div style={{ padding: "14px 16px", borderTop: "1px solid var(--border)", fontSize: "11px", color: "var(--text-muted)" }}>
           <div style={{ fontWeight: 700, color: "var(--text-secondary)", marginBottom: "2px" }}>Auto-Refreshed Every 6h</div>
           {updatedLabel && <div>Last sync: {updatedLabel}</div>}
-          <div style={{ marginTop: "4px", fontSize: "10px" }}>2023–27 • 6 Competitions • DraftKings Odds</div>
+          <div style={{ marginTop: "4px", fontSize: "10px" }}>2023–27 • 7 Competitions • DraftKings Odds</div>
         </div>
       </aside>
     </>

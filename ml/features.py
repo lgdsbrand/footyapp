@@ -87,6 +87,7 @@ LEAGUE_PRIOR_GOALS = {
     "BUNDESLIGA": 3.15,
     "LIGUE1": 2.72,
     "UCL": 3.05,
+    "UEL": 2.92,
 }
 
 
